@@ -68,7 +68,23 @@ for (const post of posts) {
   }
 }
 
+// Every staged entry must be an X (or legacy Twitter) status URL:
+// https://x.com/<handle>/status/<digits>, with an optional www. or
+// mobile. subdomain and an optional trailing slash. Catching a
+// malformed or mistyped URL here fails the run loudly instead of
+// staging an entry the harness would reject downstream.
+const statusUrlPattern: RegExp =
+  /^https:\/\/(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\/[A-Za-z0-9_]{1,15}\/status\/\d+\/?$/;
+
+for (const post of posts) {
+  if (!statusUrlPattern.test(post as string)) {
+    throw new Error(
+      `POSTS.json entry is not an X status URL (https://x.com/<handle>/status/<digits>): ${post}`,
+    );
+  }
+}
+
 // Two deterministic status lines: what was staged, and that it checked
 // out. The count reflects the validated array length.
 console.log(`Boost X Daily 20261214: staged POSTS.json with ${posts.length} post URL(s).`);
-console.log("Validation passed: posts is an array of 1-4 non-empty strings.");
+console.log("Validation passed: posts is an array of 1-4 X status URLs.");
